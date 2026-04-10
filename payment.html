@@ -37,20 +37,16 @@
 
         /* Language Switcher */
         .lang-switcher {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            z-index: 1000;
             display: flex;
             gap: 4px;
-            background: var(--card-bg);
-            padding: 4px;
-            border-radius: 12px;
-            box-shadow: var(--shadow);
+            background: var(--light-bg);
+            padding: 3px;
+            border-radius: 10px;
             border: 1px solid var(--border);
+            margin-left: 20px;
         }
 
-        body[dir="rtl"] .lang-switcher { right: auto; left: 20px; }
+        body[dir="rtl"] .lang-switcher { margin-left: 0; margin-right: 20px; }
 
         .lang-btn {
             padding: 8px 14px;
@@ -563,13 +559,6 @@
 </head>
 <body>
 
-<!-- Language Switcher -->
-<div class="lang-switcher">
-    <button class="lang-btn active" onclick="setLang('en')">EN</button>
-    <button class="lang-btn" onclick="setLang('fr')">FR</button>
-    <button class="lang-btn" onclick="setLang('ar')">عربي</button>
-</div>
-
 <!-- Nav -->
 <nav>
     <div class="nav-inner">
@@ -578,11 +567,14 @@
             <span>Rayen Derbel</span>
         </a>
         <ul class="nav-links">
-            <li><a href="index.html" data-i18n="nav_home">Home</a></li>
-            <li><a href="index.html#services" data-i18n="nav_services">Services</a></li>
             <li><a href="#pricing" data-i18n="nav_pricing">Pricing</a></li>
             <li><a href="index.html#contact" data-i18n="nav_contact">Contact</a></li>
         </ul>
+        <div class="lang-switcher">
+            <button class="lang-btn active" onclick="setLang('en')">EN</button>
+            <button class="lang-btn" onclick="setLang('fr')">FR</button>
+            <button class="lang-btn" onclick="setLang('ar')">عربي</button>
+        </div>
     </div>
 </nav>
 
@@ -929,7 +921,7 @@ function copyText(text) {
 // =============================================
 const translations = {
     en: {
-        nav_home: "Home", nav_services: "Services", nav_pricing: "Pricing", nav_contact: "Contact",
+        nav_pricing: "Pricing", nav_contact: "Contact",
         page_title: "Choose Your Plan",
         page_desc: "Select a service and pay securely online. We'll get started on your order right away.",
         plan1_title: "Clothing Catalog", plan1_sub: "Full wholesale clothing collection",
@@ -960,7 +952,7 @@ const translations = {
         footer_home: "Back to Home"
     },
     fr: {
-        nav_home: "Accueil", nav_services: "Services", nav_pricing: "Tarifs", nav_contact: "Contact",
+        nav_pricing: "Tarifs", nav_contact: "Contact",
         page_title: "Choisissez votre formule",
         page_desc: "Sélectionnez un service et payez en ligne en toute sécurité. Nous commençons immédiatement.",
         plan1_title: "Catalogue Vêtements", plan1_sub: "Collection complète de vêtements en gros",
@@ -991,7 +983,7 @@ const translations = {
         footer_home: "Retour à l'accueil"
     },
     ar: {
-        nav_home: "الرئيسية", nav_services: "الخدمات", nav_pricing: "الأسعار", nav_contact: "اتصل بنا",
+        nav_pricing: "الأسعار", nav_contact: "اتصل بنا",
         page_title: "اختر خطتك",
         page_desc: "اختر خدمة وادفع بأمان عبر الإنترنت. سنبدأ العمل على طلبك فوراً.",
         plan1_title: "كتالوج الملابس", plan1_sub: "مجموعة كاملة من ملابس الجملة",
