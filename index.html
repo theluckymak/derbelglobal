@@ -36,41 +36,60 @@
             font-family: 'Cairo', 'Inter', sans-serif;
         }
 
-        .lang-switcher {
-            display: flex;
-            gap: 4px;
-            background: var(--light-bg);
-            padding: 3px;
-            border-radius: 10px;
-            border: 1px solid var(--border);
+        .lang-dropdown {
+            position: relative;
             margin-left: 20px;
         }
+        body[dir="rtl"] .lang-dropdown { margin-left: 0; margin-right: 20px; }
 
-        body[dir="rtl"] .lang-switcher {
-            margin-left: 0;
-            margin-right: 20px;
-        }
-
-        .lang-btn {
-            padding: 8px 14px;
-            border: none;
-            background: transparent;
+        .lang-current {
+            padding: 7px 12px;
+            border: 1px solid var(--border);
+            background: var(--light-bg);
             border-radius: 8px;
             cursor: pointer;
             font-size: 13px;
+            font-weight: 600;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .lang-current:hover { border-color: var(--accent); }
+        .lang-current svg { width: 12px; height: 12px; transition: transform 0.2s; }
+        .lang-dropdown.open .lang-current svg { transform: rotate(180deg); }
+
+        .lang-menu {
+            display: none;
+            position: absolute;
+            top: calc(100% + 6px);
+            right: 0;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            box-shadow: var(--shadow-hover);
+            overflow: hidden;
+            min-width: 110px;
+            z-index: 1001;
+        }
+        body[dir="rtl"] .lang-menu { right: auto; left: 0; }
+        .lang-dropdown.open .lang-menu { display: block; }
+
+        .lang-option {
+            display: block;
+            width: 100%;
+            padding: 10px 16px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 13px;
             font-weight: 500;
-            color: var(--text-light);
-            transition: all 0.3s;
+            color: var(--text);
+            text-align: left;
         }
-
-        .lang-btn.active {
-            background: var(--primary);
-            color: white;
-        }
-
-        .lang-btn:hover:not(.active) {
-            background: var(--border);
-        }
+        body[dir="rtl"] .lang-option { text-align: right; }
+        .lang-option:hover { background: var(--light-bg); }
+        .lang-option.active { color: var(--accent); font-weight: 600; }
 
         nav {
             background: var(--card-bg);
@@ -114,9 +133,15 @@
             letter-spacing: -0.5px;
         }
 
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
         .nav-links {
             display: flex;
-            gap: 32px;
+            gap: 24px;
             list-style: none;
         }
 
@@ -145,23 +170,6 @@
         }
 
         .nav-links a:hover::after { width: 100%; }
-
-        .hamburger {
-            display: none;
-            flex-direction: column;
-            gap: 5px;
-            cursor: pointer;
-            background: none;
-            border: none;
-            padding: 5px;
-        }
-
-        .hamburger span {
-            width: 24px;
-            height: 2px;
-            background: var(--text);
-            transition: 0.3s;
-        }
 
         .hero {
             max-width: 1200px;
@@ -583,6 +591,13 @@
         }
 
         @media (max-width: 900px) {
+            nav { padding: 0 16px; }
+            .nav-inner { height: 60px; }
+            .nav-logo span { display: none; }
+            .nav-links { gap: 16px; }
+            .nav-links a { font-size: 13px; }
+            .lang-dropdown { margin-left: 12px; }
+            body[dir="rtl"] .lang-dropdown { margin-right: 12px; }
             .hero { flex-direction: column; text-align: center; padding: 60px 20px; min-height: auto; }
             .hero h1 { font-size: 36px; }
             .hero p { margin: 0 auto 30px; }
@@ -594,26 +609,14 @@
             .pricing-cta-card { padding: 40px 24px; }
             .pricing-cta-card h2 { font-size: 24px; }
             .section { padding: 50px 20px; }
-            .nav-links { display: none; }
-            .hamburger { display: flex; }
-            .nav-links.open {
-                display: flex;
-                flex-direction: column;
-                position: absolute;
-                top: 70px;
-                left: 0;
-                right: 0;
-                background: var(--card-bg);
-                padding: 20px 40px;
-                border-bottom: 1px solid var(--border);
-                box-shadow: var(--shadow);
-            }
             .footer-inner { flex-direction: column; }
         }
 
         @media (max-width: 480px) {
             .hero h1 { font-size: 28px; }
             .stats { grid-template-columns: 1fr 1fr; }
+            .stats { padding: 0 16px; }
+            .pricing-cta { padding: 0 16px; }
         }
 
         .fade-in {
@@ -660,18 +663,23 @@
             <img src="logo.jpg" alt="Rayen Derbel">
             <span>Rayen Derbel</span>
         </a>
-        <ul class="nav-links" id="navLinks">
-            <li><a href="payment.html" data-i18n="nav_pricing">Pricing</a></li>
-            <li><a href="#contact" data-i18n="nav_contact">Contact</a></li>
-        </ul>
-        <div class="lang-switcher">
-            <button class="lang-btn active" onclick="setLang('en')">EN</button>
-            <button class="lang-btn" onclick="setLang('fr')">FR</button>
-            <button class="lang-btn" onclick="setLang('ar')">&#1593;&#1585;&#1576;&#1610;</button>
+        <div class="nav-right">
+            <ul class="nav-links" id="navLinks">
+                <li><a href="payment.html" data-i18n="nav_pricing">Pricing</a></li>
+                <li><a href="#contact" data-i18n="nav_contact">Contact</a></li>
+            </ul>
+            <div class="lang-dropdown" id="langDropdown">
+                <button class="lang-current" onclick="document.getElementById('langDropdown').classList.toggle('open')">
+                    <span id="langLabel">EN</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
+                </button>
+                <div class="lang-menu">
+                    <button class="lang-option active" onclick="setLang('en')">English</button>
+                    <button class="lang-option" onclick="setLang('fr')">Fran&#231;ais</button>
+                    <button class="lang-option" onclick="setLang('ar')">&#1593;&#1585;&#1576;&#1610;</button>
+                </div>
+            </div>
         </div>
-        <button class="hamburger" onclick="document.getElementById('navLinks').classList.toggle('open')">
-            <span></span><span></span><span></span>
-        </button>
     </div>
 </nav>
 
@@ -953,8 +961,11 @@ function setLang(lang) {
         }
     });
 
-    document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
-    event.target.classList.add('active');
+    const labels = { en: 'EN', fr: 'FR', ar: '\u0639\u0631\u0628\u064a' };
+    document.getElementById('langLabel').textContent = labels[lang];
+    document.querySelectorAll('.lang-option').forEach(btn => btn.classList.remove('active'));
+    document.querySelector(`.lang-option[onclick="setLang('${lang}')"]`).classList.add('active');
+    document.getElementById('langDropdown').classList.remove('open');
 
     localStorage.setItem('lang', lang);
     lucide.createIcons();
@@ -992,8 +1003,13 @@ document.querySelectorAll('a[href^="#"]').forEach(a => {
 
 const savedLang = localStorage.getItem('lang');
 if (savedLang && translations[savedLang]) {
-    document.querySelector(`.lang-btn[onclick="setLang('${savedLang}')"]`).click();
+    setLang(savedLang);
 }
+
+document.addEventListener('click', function(e) {
+    const dd = document.getElementById('langDropdown');
+    if (!dd.contains(e.target)) dd.classList.remove('open');
+});
 
 lucide.createIcons();
 </script>
