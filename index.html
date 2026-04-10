@@ -37,22 +37,18 @@
         }
 
         .lang-switcher {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            z-index: 1000;
             display: flex;
             gap: 4px;
-            background: var(--card-bg);
-            padding: 4px;
-            border-radius: 12px;
-            box-shadow: var(--shadow);
+            background: var(--light-bg);
+            padding: 3px;
+            border-radius: 10px;
             border: 1px solid var(--border);
+            margin-left: 20px;
         }
 
         body[dir="rtl"] .lang-switcher {
-            right: auto;
-            left: 20px;
+            margin-left: 0;
+            margin-right: 20px;
         }
 
         .lang-btn {
@@ -618,8 +614,6 @@
         @media (max-width: 480px) {
             .hero h1 { font-size: 28px; }
             .stats { grid-template-columns: 1fr 1fr; }
-            .lang-switcher { top: 10px; right: 10px; }
-            body[dir="rtl"] .lang-switcher { left: 10px; }
         }
 
         .fade-in {
@@ -660,12 +654,6 @@
 </head>
 <body>
 
-<div class="lang-switcher">
-    <button class="lang-btn active" onclick="setLang('en')">EN</button>
-    <button class="lang-btn" onclick="setLang('fr')">FR</button>
-    <button class="lang-btn" onclick="setLang('ar')">&#1593;&#1585;&#1576;&#1610;</button>
-</div>
-
 <nav>
     <div class="nav-inner">
         <a href="#" class="nav-logo">
@@ -676,6 +664,11 @@
             <li><a href="payment.html" data-i18n="nav_pricing">Pricing</a></li>
             <li><a href="#contact" data-i18n="nav_contact">Contact</a></li>
         </ul>
+        <div class="lang-switcher">
+            <button class="lang-btn active" onclick="setLang('en')">EN</button>
+            <button class="lang-btn" onclick="setLang('fr')">FR</button>
+            <button class="lang-btn" onclick="setLang('ar')">&#1593;&#1585;&#1576;&#1610;</button>
+        </div>
         <button class="hamburger" onclick="document.getElementById('navLinks').classList.toggle('open')">
             <span></span><span></span><span></span>
         </button>
