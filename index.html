@@ -1,0 +1,1009 @@
+﻿<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rayen Derbel — Wholesale & Sourcing</title>
+    <link rel="icon" href="logo.jpg" type="image/jpeg">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.309.0/dist/umd/lucide.min.js"></script>
+    <style>
+        :root {
+            --primary: #1a1a2e;
+            --accent: #e94560;
+            --accent-hover: #d63851;
+            --light-bg: #fafbfc;
+            --card-bg: #ffffff;
+            --text: #2d3436;
+            --text-light: #636e72;
+            --border: #eef1f4;
+            --shadow: 0 2px 20px rgba(0,0,0,0.06);
+            --shadow-hover: 0 8px 30px rgba(0,0,0,0.1);
+            --radius: 16px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--light-bg);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        body[dir="rtl"] {
+            font-family: 'Cairo', 'Inter', sans-serif;
+        }
+
+        .lang-switcher {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            display: flex;
+            gap: 4px;
+            background: var(--card-bg);
+            padding: 4px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        body[dir="rtl"] .lang-switcher {
+            right: auto;
+            left: 20px;
+        }
+
+        .lang-btn {
+            padding: 8px 14px;
+            border: none;
+            background: transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-light);
+            transition: all 0.3s;
+        }
+
+        .lang-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .lang-btn:hover:not(.active) {
+            background: var(--border);
+        }
+
+        nav {
+            background: var(--card-bg);
+            border-bottom: 1px solid var(--border);
+            padding: 0 40px;
+            position: sticky;
+            top: 0;
+            z-index: 999;
+            backdrop-filter: blur(20px);
+            background: rgba(255,255,255,0.9);
+        }
+
+        .nav-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 70px;
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: var(--primary);
+        }
+
+        .nav-logo img {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--border);
+        }
+
+        .nav-logo span {
+            font-weight: 700;
+            font-size: 18px;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 32px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-light);
+            font-weight: 500;
+            font-size: 14px;
+            transition: color 0.3s;
+            position: relative;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--primary);
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent);
+            transition: width 0.3s;
+        }
+
+        .nav-links a:hover::after { width: 100%; }
+
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 5px;
+        }
+
+        .hamburger span {
+            width: 24px;
+            height: 2px;
+            background: var(--text);
+            transition: 0.3s;
+        }
+
+        .hero {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 80px 40px 60px;
+            display: flex;
+            align-items: center;
+            gap: 60px;
+            min-height: 85vh;
+        }
+
+        .hero-text { flex: 1; }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(233, 69, 96, 0.08);
+            color: var(--accent);
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .hero h1 {
+            font-size: 52px;
+            font-weight: 700;
+            line-height: 1.15;
+            color: var(--primary);
+            margin-bottom: 20px;
+            letter-spacing: -1.5px;
+        }
+
+        .hero h1 .highlight { color: var(--accent); }
+
+        .hero p {
+            font-size: 18px;
+            color: var(--text-light);
+            max-width: 500px;
+            margin-bottom: 36px;
+            line-height: 1.7;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 14px 32px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s;
+            cursor: pointer;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(233, 69, 96, 0.3);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--primary);
+            border: 2px solid var(--border);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .hero-image {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+        }
+
+        .hero-image img {
+            width: 350px;
+            height: 350px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 6px solid var(--card-bg);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .stats {
+            max-width: 1200px;
+            margin: 0 auto 60px;
+            padding: 0 40px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 28px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover {
+            box-shadow: var(--shadow-hover);
+            transform: translateY(-4px);
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            justify-content: center;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: var(--text-light);
+            margin-top: 4px;
+        }
+
+        /* Pricing CTA */
+        .pricing-cta {
+            max-width: 800px;
+            margin: 0 auto 80px;
+            padding: 0 40px;
+        }
+
+        .pricing-cta-card {
+            background: var(--primary);
+            border-radius: var(--radius);
+            padding: 60px 40px;
+            text-align: center;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pricing-cta-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: rgba(233, 69, 96, 0.15);
+        }
+
+        .pricing-cta-card::after {
+            content: '';
+            position: absolute;
+            bottom: -30%;
+            left: -5%;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: rgba(233, 69, 96, 0.1);
+        }
+
+        .pricing-cta-card h2 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .pricing-cta-card p {
+            font-size: 16px;
+            opacity: 0.8;
+            margin-bottom: 30px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .pricing-cta-card .btn {
+            position: relative;
+            z-index: 1;
+            background: white;
+            color: var(--primary);
+            font-size: 16px;
+            padding: 16px 40px;
+        }
+
+        .pricing-cta-card .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        }
+
+        .section {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 80px 40px;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .section-header h2 {
+            font-size: 36px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 12px;
+            letter-spacing: -1px;
+        }
+
+        .section-header p {
+            font-size: 16px;
+            color: var(--text-light);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: start;
+        }
+
+        .contact-info {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 20px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            transition: all 0.3s;
+        }
+
+        .contact-item:hover {
+            box-shadow: var(--shadow);
+            transform: translateX(4px);
+        }
+
+        body[dir="rtl"] .contact-item:hover {
+            transform: translateX(-4px);
+        }
+
+        .contact-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: rgba(233, 69, 96, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .contact-icon svg {
+            color: var(--accent);
+        }
+
+        .contact-item h4 {
+            font-size: 14px;
+            color: var(--text-light);
+            font-weight: 500;
+        }
+
+        .contact-item p, .contact-item a {
+            font-size: 15px;
+            color: var(--primary);
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .contact-form {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 36px;
+        }
+
+        .form-group { margin-bottom: 18px; }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 6px;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: border 0.3s;
+            background: var(--light-bg);
+            color: var(--text);
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .form-group textarea { resize: vertical; min-height: 100px; }
+
+        footer {
+            background: var(--primary);
+            color: white;
+            padding: 50px 40px 30px;
+            margin-top: 80px;
+        }
+
+        .footer-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            gap: 40px;
+            flex-wrap: wrap;
+        }
+
+        .footer-brand img {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            margin-bottom: 12px;
+        }
+
+        .footer-brand p {
+            font-size: 13px;
+            opacity: 0.6;
+            max-width: 280px;
+            line-height: 1.6;
+        }
+
+        .footer-links h4 {
+            font-size: 14px;
+            margin-bottom: 14px;
+            opacity: 0.5;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .footer-links a {
+            display: block;
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+            opacity: 0.7;
+            margin-bottom: 8px;
+            transition: opacity 0.3s;
+        }
+
+        .footer-links a:hover { opacity: 1; }
+
+        .footer-social {
+            display: flex;
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .footer-social a {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            transition: background 0.3s;
+        }
+
+        .footer-social a svg {
+            color: white;
+        }
+
+        .footer-social a:hover { background: var(--accent); }
+
+        .footer-bottom {
+            max-width: 1200px;
+            margin: 30px auto 0;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.08);
+            text-align: center;
+            font-size: 13px;
+            opacity: 0.5;
+        }
+
+        @media (max-width: 900px) {
+            .hero { flex-direction: column; text-align: center; padding: 60px 20px; min-height: auto; }
+            .hero h1 { font-size: 36px; }
+            .hero p { margin: 0 auto 30px; }
+            .hero-buttons { justify-content: center; }
+            .hero-image img { width: 250px; height: 250px; }
+            .hero-image { order: -1; }
+            .stats { grid-template-columns: repeat(2, 1fr); }
+            .contact-grid { grid-template-columns: 1fr; }
+            .pricing-cta-card { padding: 40px 24px; }
+            .pricing-cta-card h2 { font-size: 24px; }
+            .section { padding: 50px 20px; }
+            .nav-links { display: none; }
+            .hamburger { display: flex; }
+            .nav-links.open {
+                display: flex;
+                flex-direction: column;
+                position: absolute;
+                top: 70px;
+                left: 0;
+                right: 0;
+                background: var(--card-bg);
+                padding: 20px 40px;
+                border-bottom: 1px solid var(--border);
+                box-shadow: var(--shadow);
+            }
+            .footer-inner { flex-direction: column; }
+        }
+
+        @media (max-width: 480px) {
+            .hero h1 { font-size: 28px; }
+            .stats { grid-template-columns: 1fr 1fr; }
+            .lang-switcher { top: 10px; right: 10px; }
+            body[dir="rtl"] .lang-switcher { left: 10px; }
+        }
+
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s ease;
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .whatsapp-float {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 1000;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: #25d366;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            box-shadow: 0 4px 15px rgba(37, 211, 102, 0.4);
+            transition: transform 0.3s;
+        }
+
+        body[dir="rtl"] .whatsapp-float {
+            right: auto;
+            left: 30px;
+        }
+
+        .whatsapp-float:hover { transform: scale(1.1); }
+    </style>
+</head>
+<body>
+
+<div class="lang-switcher">
+    <button class="lang-btn active" onclick="setLang('en')">EN</button>
+    <button class="lang-btn" onclick="setLang('fr')">FR</button>
+    <button class="lang-btn" onclick="setLang('ar')">&#1593;&#1585;&#1576;&#1610;</button>
+</div>
+
+<nav>
+    <div class="nav-inner">
+        <a href="#" class="nav-logo">
+            <img src="logo.jpg" alt="Rayen Derbel">
+            <span>Rayen Derbel</span>
+        </a>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="payment.html" data-i18n="nav_pricing">Pricing</a></li>
+            <li><a href="#contact" data-i18n="nav_contact">Contact</a></li>
+        </ul>
+        <button class="hamburger" onclick="document.getElementById('navLinks').classList.toggle('open')">
+            <span></span><span></span><span></span>
+        </button>
+    </div>
+</nav>
+
+<section class="hero" id="home">
+    <div class="hero-text fade-in">
+        <div class="hero-badge" data-i18n="hero_badge"><i data-lucide="globe" style="width:14px;height:14px;"></i> Direct from China</div>
+        <h1 data-i18n="hero_title">Wholesale <span class="highlight">Sourcing</span> Made Simple</h1>
+        <p data-i18n="hero_desc">Clothing, electronics, and industrial machinery — sourced directly from China at the best wholesale prices. Your trusted partner for bulk imports.</p>
+        <div class="hero-buttons">
+            <a href="#contact" class="btn btn-primary" data-i18n="hero_cta1">Get a Quote</a>
+            <a href="payment.html" class="btn btn-outline" data-i18n="hero_cta2">View Pricing</a>
+        </div>
+    </div>
+    <div class="hero-image fade-in">
+        <img src="logo.jpg" alt="Rayen Derbel">
+    </div>
+</section>
+
+<div class="stats">
+    <div class="stat-card fade-in">
+        <div class="stat-number"><i data-lucide="globe" style="width:32px;height:32px;stroke-width:1.5;"></i></div>
+        <div class="stat-label" data-i18n="stat_1">Direct China Sourcing</div>
+    </div>
+    <div class="stat-card fade-in">
+        <div class="stat-number"><i data-lucide="package" style="width:32px;height:32px;stroke-width:1.5;"></i></div>
+        <div class="stat-label" data-i18n="stat_2">Wholesale Prices</div>
+    </div>
+    <div class="stat-card fade-in">
+        <div class="stat-number"><i data-lucide="search" style="width:32px;height:32px;stroke-width:1.5;"></i></div>
+        <div class="stat-label" data-i18n="stat_3">Product Search Service</div>
+    </div>
+    <div class="stat-card fade-in">
+        <div class="stat-number"><i data-lucide="handshake" style="width:32px;height:32px;stroke-width:1.5;"></i></div>
+        <div class="stat-label" data-i18n="stat_4">Trusted Partner</div>
+    </div>
+</div>
+
+<!-- Pricing CTA -->
+<div class="pricing-cta">
+    <div class="pricing-cta-card fade-in">
+        <h2 data-i18n="pricing_title">Ready to order?</h2>
+        <p data-i18n="pricing_desc">Explore our pricing plans — catalog, sourcing, and full import services</p>
+        <a href="payment.html" class="btn" data-i18n="pricing_cta">View Pricing Plans</a>
+    </div>
+</div>
+
+<!-- Contact -->
+<section class="section" id="contact">
+    <div class="section-header fade-in">
+        <h2 data-i18n="contact_title">Get In Touch</h2>
+        <p data-i18n="contact_desc">Ready to start? Send us a message or reach out directly</p>
+    </div>
+    <div class="contact-grid">
+        <div class="contact-info fade-in">
+            <div class="contact-item">
+                <div class="contact-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
+                </div>
+                <div>
+                    <h4>Instagram</h4>
+                    <a href="https://www.instagram.com/derbel_rayen/" target="_blank">@derbel_rayen</a>
+                </div>
+            </div>
+            <div class="contact-item">
+                <div class="contact-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+                </div>
+                <div>
+                    <h4>Facebook</h4>
+                    <a href="https://www.facebook.com/derbel.rayen.7" target="_blank">Rayen Derbel</a>
+                </div>
+            </div>
+            <div class="contact-item">
+                <div class="contact-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                </div>
+                <div>
+                    <h4>TikTok</h4>
+                    <a href="https://www.tiktok.com/@rayen_derbel" target="_blank">@rayen_derbel</a>
+                </div>
+            </div>
+            <div class="contact-item">
+                <div class="contact-icon"><i data-lucide="map-pin" style="width:20px;height:20px;color:var(--accent);"></i></div>
+                <div>
+                    <h4 data-i18n="contact_location_label">Location</h4>
+                    <p data-i18n="contact_location">Sfax, Tunisia</p>
+                </div>
+            </div>
+        </div>
+        <div class="contact-form fade-in">
+            <form id="contactForm" onsubmit="handleSubmit(event)">
+                <div class="form-group">
+                    <label data-i18n="form_name">Full Name</label>
+                    <input type="text" required placeholder="">
+                </div>
+                <div class="form-group">
+                    <label data-i18n="form_email">Email or Phone</label>
+                    <input type="text" required placeholder="">
+                </div>
+                <div class="form-group">
+                    <label data-i18n="form_interest">Interested In</label>
+                    <select>
+                        <option value="clothing" data-i18n="form_opt1">Clothing Wholesale</option>
+                        <option value="electronics" data-i18n="form_opt2">Electronics</option>
+                        <option value="machinery" data-i18n="form_opt3">Industrial Machinery</option>
+                        <option value="search" data-i18n="form_opt4">Product Search</option>
+                        <option value="catalog" data-i18n="form_opt5">Clothing Catalog (100 TND)</option>
+                        <option value="other" data-i18n="form_opt6">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label data-i18n="form_message">Message</label>
+                    <textarea placeholder="" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;" data-i18n="form_submit">Send Message</button>
+            </form>
+        </div>
+    </div>
+</section>
+
+<footer>
+    <div class="footer-inner">
+        <div class="footer-brand">
+            <img src="logo.jpg" alt="Rayen Derbel">
+            <p data-i18n="footer_desc">Your trusted wholesale sourcing partner. Direct from China — clothing, electronics, and machinery at the best prices.</p>
+            <div class="footer-social">
+                <a href="https://www.instagram.com/derbel_rayen/" target="_blank">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
+                </a>
+                <a href="https://www.facebook.com/derbel.rayen.7" target="_blank">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+                </a>
+                <a href="https://www.tiktok.com/@rayen_derbel" target="_blank">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                </a>
+            </div>
+        </div>
+        <div class="footer-links">
+            <h4 data-i18n="footer_quick">Quick Links</h4>
+            <a href="payment.html" data-i18n="nav_pricing">Pricing</a>
+            <a href="#contact" data-i18n="nav_contact">Contact</a>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        &copy; 2026 Rayen Derbel. <span data-i18n="footer_rights">All rights reserved.</span>
+    </div>
+</footer>
+
+<a href="https://wa.me/" class="whatsapp-float" target="_blank" title="WhatsApp"><i data-lucide="message-circle" style="width:28px;height:28px;color:white;"></i></a>
+
+<script>
+const translations = {
+    en: {
+        nav_pricing: "Pricing",
+        nav_contact: "Contact",
+        hero_badge: '<i data-lucide="globe" style="width:14px;height:14px;"></i> Direct from China',
+        hero_title: 'Wholesale <span class="highlight">Sourcing</span> Made Simple',
+        hero_desc: "Clothing, electronics, and industrial machinery — sourced directly from China at the best wholesale prices. Your trusted partner for bulk imports.",
+        hero_cta1: "Get a Quote",
+        hero_cta2: "View Pricing",
+        stat_1: "Direct China Sourcing",
+        stat_2: "Wholesale Prices",
+        stat_3: "Product Search Service",
+        stat_4: "Trusted Partner",
+        pricing_title: "Ready to order?",
+        pricing_desc: "Explore our pricing plans — catalog, sourcing, and full import services",
+        pricing_cta: "View Pricing Plans",
+        contact_title: "Get In Touch",
+        contact_desc: "Ready to start? Send us a message or reach out directly",
+        contact_location_label: "Location",
+        contact_location: "Sfax, Tunisia",
+        form_name: "Full Name",
+        form_email: "Email or Phone",
+        form_interest: "Interested In",
+        form_opt1: "Clothing Wholesale",
+        form_opt2: "Electronics",
+        form_opt3: "Industrial Machinery",
+        form_opt4: "Product Search",
+        form_opt5: "Clothing Catalog (100 TND)",
+        form_opt6: "Other",
+        form_message: "Message",
+        form_submit: "Send Message",
+        footer_desc: "Your trusted wholesale sourcing partner. Direct from China — clothing, electronics, and machinery at the best prices.",
+        footer_quick: "Quick Links",
+        footer_rights: "All rights reserved."
+    },
+    fr: {
+        nav_pricing: "Tarifs",
+        nav_contact: "Contact",
+        hero_badge: '<i data-lucide="globe" style="width:14px;height:14px;"></i> Direct de Chine',
+        hero_title: 'Grossiste & <span class="highlight">Sourcing</span> Simplifi\u00e9',
+        hero_desc: "V\u00eatements, \u00e9lectronique et machines industrielles — import\u00e9s directement de Chine aux meilleurs prix de gros. Votre partenaire de confiance.",
+        hero_cta1: "Demander un devis",
+        hero_cta2: "Voir les tarifs",
+        stat_1: "Sourcing direct Chine",
+        stat_2: "Prix de gros",
+        stat_3: "Recherche de produits",
+        stat_4: "Partenaire fiable",
+        pricing_title: "Pr\u00eat \u00e0 commander ?",
+        pricing_desc: "D\u00e9couvrez nos formules — catalogue, sourcing et import complet",
+        pricing_cta: "Voir les tarifs",
+        contact_title: "Contactez-nous",
+        contact_desc: "Pr\u00eat \u00e0 commencer ? Envoyez-nous un message ou contactez-nous directement",
+        contact_location_label: "Localisation",
+        contact_location: "Sfax, Tunisie",
+        form_name: "Nom complet",
+        form_email: "Email ou T\u00e9l\u00e9phone",
+        form_interest: "Int\u00e9ress\u00e9 par",
+        form_opt1: "V\u00eatements en gros",
+        form_opt2: "\u00c9lectronique",
+        form_opt3: "Machines industrielles",
+        form_opt4: "Recherche de produit",
+        form_opt5: "Catalogue v\u00eatements (100 TND)",
+        form_opt6: "Autre",
+        form_message: "Message",
+        form_submit: "Envoyer",
+        footer_desc: "Votre partenaire de confiance pour le sourcing en gros. Direct de Chine — v\u00eatements, \u00e9lectronique et machines aux meilleurs prix.",
+        footer_quick: "Liens rapides",
+        footer_rights: "Tous droits r\u00e9serv\u00e9s."
+    },
+    ar: {
+        nav_pricing: "\u0627\u0644\u0623\u0633\u0639\u0627\u0631",
+        nav_contact: "\u0627\u062a\u0635\u0644 \u0628\u0646\u0627",
+        hero_badge: '<i data-lucide="globe" style="width:14px;height:14px;"></i> \u0645\u0628\u0627\u0634\u0631\u0629 \u0645\u0646 \u0627\u0644\u0635\u064a\u0646',
+        hero_title: '\u0628\u064a\u0639 \u0628\u0627\u0644\u062c\u0645\u0644\u0629 \u0648<span class="highlight">\u062a\u0648\u0631\u064a\u062f</span> \u0628\u0643\u0644 \u0633\u0647\u0648\u0644\u0629',
+        hero_desc: "\u0645\u0644\u0627\u0628\u0633\u060c \u0625\u0644\u0643\u062a\u0631\u0648\u0646\u064a\u0627\u062a\u060c \u0648\u0622\u0644\u0627\u062a \u0635\u0646\u0627\u0639\u064a\u0629 \u2014 \u0645\u0633\u062a\u0648\u0631\u062f\u0629 \u0645\u0628\u0627\u0634\u0631\u0629 \u0645\u0646 \u0627\u0644\u0635\u064a\u0646 \u0628\u0623\u0641\u0636\u0644 \u0623\u0633\u0639\u0627\u0631 \u0627\u0644\u062c\u0645\u0644\u0629. \u0634\u0631\u064a\u0643\u0643 \u0627\u0644\u0645\u0648\u062b\u0648\u0642 \u0644\u0644\u0627\u0633\u062a\u064a\u0631\u0627\u062f.",
+        hero_cta1: "\u0627\u0637\u0644\u0628 \u0639\u0631\u0636 \u0633\u0639\u0631",
+        hero_cta2: "\u0639\u0631\u0636 \u0627\u0644\u0623\u0633\u0639\u0627\u0631",
+        stat_1: "\u062a\u0648\u0631\u064a\u062f \u0645\u0628\u0627\u0634\u0631 \u0645\u0646 \u0627\u0644\u0635\u064a\u0646",
+        stat_2: "\u0623\u0633\u0639\u0627\u0631 \u0627\u0644\u062c\u0645\u0644\u0629",
+        stat_3: "\u062e\u062f\u0645\u0629 \u0627\u0644\u0628\u062d\u062b \u0639\u0646 \u0627\u0644\u0645\u0646\u062a\u062c\u0627\u062a",
+        stat_4: "\u0634\u0631\u064a\u0643 \u0645\u0648\u062b\u0648\u0642",
+        pricing_title: "\u0645\u0633\u062a\u0639\u062f \u0644\u0644\u0637\u0644\u0628\u061f",
+        pricing_desc: "\u0627\u0633\u062a\u0643\u0634\u0641 \u062e\u0637\u0637 \u0627\u0644\u0623\u0633\u0639\u0627\u0631 \u2014 \u0643\u062a\u0627\u0644\u0648\u062c\u060c \u062a\u0648\u0631\u064a\u062f\u060c \u0648\u062e\u062f\u0645\u0627\u062a \u0627\u0633\u062a\u064a\u0631\u0627\u062f \u0643\u0627\u0645\u0644\u0629",
+        pricing_cta: "\u0639\u0631\u0636 \u062e\u0637\u0637 \u0627\u0644\u0623\u0633\u0639\u0627\u0631",
+        contact_title: "\u062a\u0648\u0627\u0635\u0644 \u0645\u0639\u0646\u0627",
+        contact_desc: "\u0645\u0633\u062a\u0639\u062f \u0644\u0644\u0628\u062f\u0621\u061f \u0623\u0631\u0633\u0644 \u0644\u0646\u0627 \u0631\u0633\u0627\u0644\u0629 \u0623\u0648 \u062a\u0648\u0627\u0635\u0644 \u0645\u0639\u0646\u0627 \u0645\u0628\u0627\u0634\u0631\u0629",
+        contact_location_label: "\u0627\u0644\u0645\u0648\u0642\u0639",
+        contact_location: "\u0635\u0641\u0627\u0642\u0633\u060c \u062a\u0648\u0646\u0633",
+        form_name: "\u0627\u0644\u0627\u0633\u0645 \u0627\u0644\u0643\u0627\u0645\u0644",
+        form_email: "\u0627\u0644\u0628\u0631\u064a\u062f \u0627\u0644\u0625\u0644\u0643\u062a\u0631\u0648\u0646\u064a \u0623\u0648 \u0627\u0644\u0647\u0627\u062a\u0641",
+        form_interest: "\u0645\u0647\u062a\u0645 \u0628\u0640",
+        form_opt1: "\u0645\u0644\u0627\u0628\u0633 \u0628\u0627\u0644\u062c\u0645\u0644\u0629",
+        form_opt2: "\u0625\u0644\u0643\u062a\u0631\u0648\u0646\u064a\u0627\u062a",
+        form_opt3: "\u0622\u0644\u0627\u062a \u0635\u0646\u0627\u0639\u064a\u0629",
+        form_opt4: "\u0627\u0644\u0628\u062d\u062b \u0639\u0646 \u0645\u0646\u062a\u062c",
+        form_opt5: "\u0643\u062a\u0627\u0644\u0648\u062c \u0627\u0644\u0645\u0644\u0627\u0628\u0633 (100 \u062f.\u062a)",
+        form_opt6: "\u0623\u062e\u0631\u0649",
+        form_message: "\u0627\u0644\u0631\u0633\u0627\u0644\u0629",
+        form_submit: "\u0625\u0631\u0633\u0627\u0644",
+        footer_desc: "\u0634\u0631\u064a\u0643\u0643 \u0627\u0644\u0645\u0648\u062b\u0648\u0642 \u0644\u0644\u062a\u0648\u0631\u064a\u062f \u0628\u0627\u0644\u062c\u0645\u0644\u0629. \u0645\u0628\u0627\u0634\u0631\u0629 \u0645\u0646 \u0627\u0644\u0635\u064a\u0646 \u2014 \u0645\u0644\u0627\u0628\u0633\u060c \u0625\u0644\u0643\u062a\u0631\u0648\u0646\u064a\u0627\u062a \u0648\u0622\u0644\u0627\u062a \u0628\u0623\u0641\u0636\u0644 \u0627\u0644\u0623\u0633\u0639\u0627\u0631.",
+        footer_quick: "\u0631\u0648\u0627\u0628\u0637 \u0633\u0631\u064a\u0639\u0629",
+        footer_rights: "\u062c\u0645\u064a\u0639 \u0627\u0644\u062d\u0642\u0648\u0642 \u0645\u062d\u0641\u0648\u0638\u0629."
+    }
+};
+
+let currentLang = 'en';
+
+function setLang(lang) {
+    currentLang = lang;
+    const t = translations[lang];
+    
+    if (lang === 'ar') {
+        document.body.setAttribute('dir', 'rtl');
+        document.documentElement.setAttribute('lang', 'ar');
+    } else {
+        document.body.setAttribute('dir', 'ltr');
+        document.documentElement.setAttribute('lang', lang);
+    }
+
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (t[key]) {
+            if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+                el.placeholder = t[key];
+            } else {
+                el.innerHTML = t[key];
+            }
+        }
+    });
+
+    document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+    event.target.classList.add('active');
+
+    localStorage.setItem('lang', lang);
+    lucide.createIcons();
+}
+
+function handleSubmit(e) {
+    e.preventDefault();
+    const msgs = {
+        en: "Message sent! Rayen will get back to you soon.",
+        fr: "Message envoy\u00e9 ! Rayen vous r\u00e9pondra bient\u00f4t.",
+        ar: "\u062a\u0645 \u0625\u0631\u0633\u0627\u0644 \u0627\u0644\u0631\u0633\u0627\u0644\u0629! \u0633\u064a\u062a\u0648\u0627\u0635\u0644 \u0645\u0639\u0643 \u0631\u064a\u0627\u0646 \u0642\u0631\u064a\u0628\u0627\u064b."
+    };
+    alert(msgs[currentLang]);
+    e.target.reset();
+}
+
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add('visible');
+    });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            document.getElementById('navLinks').classList.remove('open');
+        }
+    });
+});
+
+const savedLang = localStorage.getItem('lang');
+if (savedLang && translations[savedLang]) {
+    document.querySelector(`.lang-btn[onclick="setLang('${savedLang}')"]`).click();
+}
+
+lucide.createIcons();
+</script>
+
+</body>
+</html>

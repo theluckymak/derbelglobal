@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rayen Derbel — Order & Pay</title>
+    <link rel="icon" href="logo.jpg" type="image/jpeg">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.309.0/dist/umd/lucide.min.js"></script>
+    <script src="https://js.stripe.com/v3/"></script>
+    <style>
+        :root {
+            --primary: #1a1a2e;
+            --accent: #e94560;
+            --accent-hover: #d63851;
+            --light-bg: #fafbfc;
+            --card-bg: #ffffff;
+            --text: #2d3436;
+            --text-light: #636e72;
+            --border: #eef1f4;
+            --shadow: 0 2px 20px rgba(0,0,0,0.06);
+            --shadow-hover: 0 8px 30px rgba(0,0,0,0.1);
+            --radius: 16px;
+            --green: #27ae60;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--light-bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        body[dir="rtl"] { font-family: 'Cairo', 'Inter', sans-serif; }
+
+        /* Language Switcher */
+        .lang-switcher {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            display: flex;
+            gap: 4px;
+            background: var(--card-bg);
+            padding: 4px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        body[dir="rtl"] .lang-switcher { right: auto; left: 20px; }
+
+        .lang-btn {
+            padding: 8px 14px;
+            border: none;
+            background: transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-light);
+            transition: all 0.3s;
+        }
+
+        .lang-btn.active { background: var(--primary); color: white; }
+        .lang-btn:hover:not(.active) { background: var(--border); }
+
+        /* Nav */
+        nav {
+            border-bottom: 1px solid var(--border);
+            padding: 0 40px;
+            position: sticky;
+            top: 0;
+            z-index: 999;
+            backdrop-filter: blur(20px);
+            background: rgba(255,255,255,0.9);
+        }
+
+        .nav-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 70px;
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: var(--primary);
+        }
+
+        .nav-logo img {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--border);
+        }
+
+        .nav-logo span { font-weight: 700; font-size: 18px; letter-spacing: -0.5px; }
+
+        .nav-links { display: flex; gap: 32px; list-style: none; }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-light);
+            font-weight: 500;
+            font-size: 14px;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover { color: var(--primary); }
+
+        /* Page Header */
+        .page-header {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 60px 40px 40px;
+            text-align: center;
+        }
+
+        .page-header h1 {
+            font-size: 40px;
+            font-weight: 700;
+            color: var(--primary);
+            letter-spacing: -1px;
+            margin-bottom: 12px;
+        }
+
+        .page-header p {
+            font-size: 17px;
+            color: var(--text-light);
+            max-width: 550px;
+            margin: 0 auto;
+        }
+
+        /* Pricing Cards */
+        .pricing-section {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px 40px 60px;
+        }
+
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .pricing-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 36px 28px;
+            position: relative;
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .pricing-card:hover {
+            box-shadow: var(--shadow-hover);
+            transform: translateY(-4px);
+        }
+
+        .pricing-card.featured {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 1px var(--accent);
+        }
+
+        .popular-badge {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--accent);
+            color: white;
+            padding: 4px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .pricing-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            background: rgba(233, 69, 96, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .pricing-card h3 {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 6px;
+        }
+
+        .pricing-card .subtitle {
+            font-size: 14px;
+            color: var(--text-light);
+            margin-bottom: 20px;
+        }
+
+        .price-row {
+            display: flex;
+            align-items: baseline;
+            gap: 4px;
+            margin-bottom: 24px;
+        }
+
+        .price-amount {
+            font-size: 42px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .price-currency {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-light);
+        }
+
+        .price-note {
+            font-size: 13px;
+            color: var(--text-light);
+            margin-left: 4px;
+        }
+
+        body[dir="rtl"] .price-note { margin-left: 0; margin-right: 4px; }
+
+        .features-list {
+            list-style: none;
+            margin-bottom: 28px;
+            flex-grow: 1;
+        }
+
+        .features-list li {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 0;
+            font-size: 14px;
+            color: var(--text);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .features-list li:last-child { border-bottom: none; }
+
+        .check-icon { color: var(--green); flex-shrink: 0; }
+
+        .btn {
+            padding: 14px 32px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s;
+            cursor: pointer;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .btn-primary { background: var(--accent); color: white; }
+        .btn-primary:hover { background: var(--accent-hover); transform: translateY(-2px); box-shadow: 0 8px 25px rgba(233, 69, 96, 0.3); }
+        .btn-dark { background: var(--primary); color: white; }
+        .btn-dark:hover { background: #2a2a4e; transform: translateY(-2px); }
+        .btn-outline { background: transparent; color: var(--primary); border: 2px solid var(--border); }
+        .btn-outline:hover { border-color: var(--primary); transform: translateY(-2px); }
+
+        /* Custom Order Section */
+        .custom-section {
+            max-width: 900px;
+            margin: 0 auto 60px;
+            padding: 0 40px;
+        }
+
+        .custom-card {
+            background: var(--primary);
+            border-radius: var(--radius);
+            padding: 50px;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .custom-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 250px;
+            height: 250px;
+            border-radius: 50%;
+            background: rgba(233, 69, 96, 0.12);
+        }
+
+        .custom-text { flex: 1; position: relative; z-index: 1; }
+        .custom-text h2 { font-size: 28px; font-weight: 700; margin-bottom: 10px; }
+        .custom-text p { opacity: 0.7; font-size: 15px; margin-bottom: 24px; max-width: 400px; }
+        .custom-text .btn { width: auto; }
+
+        /* Checkout Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-overlay.active { display: flex; }
+
+        .modal {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            width: 100%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            margin: 20px;
+            position: relative;
+        }
+
+        .modal-header {
+            padding: 24px 28px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 { font-size: 22px; font-weight: 700; color: var(--primary); }
+
+        .modal-close {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: none;
+            background: var(--light-bg);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.3s;
+        }
+
+        .modal-close:hover { background: var(--border); }
+
+        .modal-body { padding: 24px 28px 28px; }
+
+        .order-summary {
+            background: var(--light-bg);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+
+        .order-line {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 0;
+            font-size: 14px;
+        }
+
+        .order-line.total {
+            border-top: 1px solid var(--border);
+            margin-top: 8px;
+            padding-top: 12px;
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        .form-group { margin-bottom: 16px; }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 6px;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: border 0.3s;
+            background: white;
+            color: var(--text);
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus { outline: none; border-color: var(--accent); }
+        .form-group textarea { resize: vertical; min-height: 80px; }
+
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+        #card-element {
+            padding: 14px 16px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: white;
+            transition: border 0.3s;
+        }
+
+        #card-element.StripeElement--focus { border-color: var(--accent); }
+        #card-element.StripeElement--invalid { border-color: #e74c3c; }
+
+        .card-errors {
+            color: #e74c3c;
+            font-size: 13px;
+            margin-top: 6px;
+            min-height: 20px;
+        }
+
+        .secure-badge {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 12px;
+            color: var(--text-light);
+            margin-top: 16px;
+        }
+
+        /* Bank Transfer Info */
+        .bank-info {
+            max-width: 900px;
+            margin: 0 auto 60px;
+            padding: 0 40px;
+        }
+
+        .bank-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 36px;
+        }
+
+        .bank-card h3 {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 6px;
+        }
+
+        .bank-card > p {
+            font-size: 14px;
+            color: var(--text-light);
+            margin-bottom: 24px;
+        }
+
+        .bank-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .bank-field {
+            background: var(--light-bg);
+            border-radius: 10px;
+            padding: 14px 18px;
+        }
+
+        .bank-field .label {
+            font-size: 12px;
+            color: var(--text-light);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        .bank-field .value {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .copy-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--text-light);
+            padding: 2px;
+            transition: color 0.3s;
+        }
+
+        .copy-btn:hover { color: var(--accent); }
+
+        /* Footer */
+        footer {
+            background: var(--primary);
+            color: white;
+            padding: 30px 40px;
+            text-align: center;
+        }
+
+        footer p { font-size: 13px; opacity: 0.5; }
+        footer a { color: white; text-decoration: none; opacity: 0.7; }
+        footer a:hover { opacity: 1; }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .pricing-grid { grid-template-columns: 1fr; max-width: 420px; margin: 0 auto; }
+            .custom-card { flex-direction: column; text-align: center; padding: 36px 24px; }
+            .custom-text .btn { width: 100%; }
+            .bank-details { grid-template-columns: 1fr; }
+            .page-header { padding: 40px 20px 30px; }
+            .page-header h1 { font-size: 30px; }
+            .pricing-section, .custom-section, .bank-info { padding-left: 20px; padding-right: 20px; }
+            .form-row { grid-template-columns: 1fr; }
+        }
+
+        /* Spinner */
+        .spinner {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Language Switcher -->
+<div class="lang-switcher">
+    <button class="lang-btn active" onclick="setLang('en')">EN</button>
+    <button class="lang-btn" onclick="setLang('fr')">FR</button>
+    <button class="lang-btn" onclick="setLang('ar')">عربي</button>
+</div>
+
+<!-- Nav -->
+<nav>
+    <div class="nav-inner">
+        <a href="index.html" class="nav-logo">
+            <img src="logo.jpg" alt="Rayen Derbel">
+            <span>Rayen Derbel</span>
+        </a>
+        <ul class="nav-links">
+            <li><a href="index.html" data-i18n="nav_home">Home</a></li>
+            <li><a href="index.html#services" data-i18n="nav_services">Services</a></li>
+            <li><a href="#pricing" data-i18n="nav_pricing">Pricing</a></li>
+            <li><a href="index.html#contact" data-i18n="nav_contact">Contact</a></li>
+        </ul>
+    </div>
+</nav>
+
+<!-- Page Header -->
+<div class="page-header">
+    <h1 data-i18n="page_title">Choose Your Plan</h1>
+    <p data-i18n="page_desc">Select a service and pay securely online. We'll get started on your order right away.</p>
+</div>
+
+<!-- Pricing Cards -->
+<section class="pricing-section" id="pricing">
+    <div class="pricing-grid">
+
+        <!-- Catalog -->
+        <div class="pricing-card">
+            <div class="pricing-icon"><i data-lucide="book-open" style="width:24px;height:24px;color:var(--accent);"></i></div>
+            <h3 data-i18n="plan1_title">Clothing Catalog</h3>
+            <p class="subtitle" data-i18n="plan1_sub">Full wholesale clothing collection</p>
+            <div class="price-row">
+                <span class="price-amount">100</span>
+                <span class="price-currency">TND</span>
+            </div>
+            <ul class="features-list">
+                <li><i data-lucide="check" class="check-icon" style="width:16px;height:16px;"></i> <span data-i18n="p1_f1">Hundreds of clothing styles</span></li>
+                <li><i data-lucide="check" class="check-icon" style="width:16px;height:16px;"></i> <span data-i18n="p1_f2">Wholesale prices included</span></li>
+                <li><i data-lucide="check" class="check-icon" style="width:16px;height:16px;"></i> <span data-i18n="p1_f3">MOQ & supplier details</span></li>
+                <li><i data-lucide="check" class="check-icon" style="width:16px;height:16px;"></i> <span data-i18n="p1_f4">Digital delivery (PDF)</span></li>
+            </ul>
+            <button class="btn btn-outline" onclick="openCheckout('catalog', 100, 'Clothing Catalog')" data-i18n="btn_buy">Buy Now</button>
+        </div>
+
+        <!-- Sourcing -->
+        <div class="pricing-card featured">
+            <div class="popular-badge" data-i18n="badge_popular">Most Popular</div>
+            <div class="pricing-icon"><i data-lucide="search" style="width:24px;height:24px;color:var(--accent);"></i></div>
+            <h3 data-i18n="plan2_title">Product Sourcing</h3>
+            <p class="subtitle" data-i18n="plan2_sub">We find any product from China for you</p>
+            <div class="price-row">
+                <span class="price-amount">150</span>
+                <span class="price-currency">TND</span>
+                <span class="price-note" data-i18n="plan2_note">/ per search</span>
+            </div>
+            <ul class="features-list">
+                <li><i data-lucide="check" class="check-icon" style="width:16px;height:16px;"></i> <span data-i18n="p2_f1">Find any product from China</span></li>
+                <li><i data-lucide="check" class="check-icon" style="width:16px;height:16px;"></i> <span data-i18n="p2_f2">Supplier comparison & quotes</span></li>
+                <li><i data-lucide="check" class="check-icon" style="width:16px;height:16px;"></i> <span data-i18n="p2_f3">Price negotiation included</span></li>
+                <li><i data-lucide="check" class="check-icon" style="width:16px;height:16px;"></i> <span data-i18n="p2_f4">Quality & sample verification</span></li>
+                <li><i data-lucide="check" class="check-icon" style="width:16px;height:16px;"></i> <span data-i18n="p2_f5">Shipping cost estimate</span></li>
+            </ul>
+            <button class="btn btn-primary" onclick="openCheckout('sourcing', 150, 'Product Sourcing')" data-i18n="btn_buy">Buy Now</button>
+        </div>
+
+        <!-- Full Import -->
+        <div class="pricing-card">
+            <div class="pricing-icon"><i data-lucide="container" style="width:24px;height:24px;color:var(--accent);"></i></div>
+            <h3 data-i18n="plan3_title">Full Import Service</h3>
+            <p class="subtitle" data-i18n="plan3_sub">End-to-end sourcing, QC & shipping</p>
+            <div class="price-row">
+                <span class="price-amount" data-i18n="plan3_price">Custom</span>
+                <span class="price-note" data-i18n="plan3_note">based on order</span>
+            </div>
+            <ul class="features-list">
+                <li><i data-lucide="check" class="check-icon" style="width:16px;height:16px;"></i> <span data-i18n="p3_f1">Everything in Sourcing</span></li>
+                <li><i data-lucide="check" class="check-icon" style="width:16px;height:16px;"></i> <span data-i18n="p3_f2">Factory quality inspection</span></li>
+                <li><i data-lucide="check" class="check-icon" style="width:16px;height:16px;"></i> <span data-i18n="p3_f3">Full shipping & logistics</span></li>
+                <li><i data-lucide="check" class="check-icon" style="width:16px;height:16px;"></i> <span data-i18n="p3_f4">Customs clearance support</span></li>
+                <li><i data-lucide="check" class="check-icon" style="width:16px;height:16px;"></i> <span data-i18n="p3_f5">Dedicated account manager</span></li>
+            </ul>
+            <a href="index.html#contact" class="btn btn-dark" data-i18n="btn_contact">Contact Us</a>
+        </div>
+
+    </div>
+</section>
+
+<!-- Custom Order -->
+<div class="custom-section">
+    <div class="custom-card">
+        <div class="custom-text">
+            <h2 data-i18n="custom_title">Need something specific?</h2>
+            <p data-i18n="custom_desc">Send us a photo, a link, or a description of any product and we'll find it for you in China with the best price.</p>
+            <a href="index.html#contact" class="btn btn-primary" data-i18n="custom_cta">Get a Custom Quote</a>
+        </div>
+        <div style="position:relative;z-index:1;">
+            <i data-lucide="package-search" style="width:120px;height:120px;color:rgba(255,255,255,0.15);stroke-width:1;"></i>
+        </div>
+    </div>
+</div>
+
+<!-- Bank Transfer Option -->
+<div class="bank-info">
+    <div class="bank-card">
+        <h3 data-i18n="bank_title">Pay by Bank Transfer</h3>
+        <p data-i18n="bank_desc">Prefer bank transfer? Send payment to the details below and email your receipt.</p>
+        <div class="bank-details">
+            <div class="bank-field">
+                <div class="label" data-i18n="bank_name_label">Account Holder</div>
+                <div class="value">
+                    Rayen Derbel
+                    <button class="copy-btn" onclick="copyText('Rayen Derbel')"><i data-lucide="copy" style="width:14px;height:14px;"></i></button>
+                </div>
+            </div>
+            <div class="bank-field">
+                <div class="label" data-i18n="bank_bank_label">Bank</div>
+                <div class="value">
+                    <span data-i18n="bank_bank_value">Your Bank Name</span>
+                </div>
+            </div>
+            <div class="bank-field">
+                <div class="label">RIB</div>
+                <div class="value">
+                    <span id="rib-value">XX XXX XXXXX XXXXXXXXXXX XX</span>
+                    <button class="copy-btn" onclick="copyText(document.getElementById('rib-value').textContent)"><i data-lucide="copy" style="width:14px;height:14px;"></i></button>
+                </div>
+            </div>
+            <div class="bank-field">
+                <div class="label">IBAN</div>
+                <div class="value">
+                    <span id="iban-value">TN59 XXXX XXXX XXXX XXXX XXXX</span>
+                    <button class="copy-btn" onclick="copyText(document.getElementById('iban-value').textContent)"><i data-lucide="copy" style="width:14px;height:14px;"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Checkout Modal -->
+<div class="modal-overlay" id="checkoutModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h2 data-i18n="checkout_title">Checkout</h2>
+            <button class="modal-close" onclick="closeCheckout()"><i data-lucide="x" style="width:18px;height:18px;"></i></button>
+        </div>
+        <div class="modal-body">
+            <!-- Order Summary -->
+            <div class="order-summary">
+                <div class="order-line">
+                    <span id="checkout-product">Product</span>
+                    <span id="checkout-price">0 TND</span>
+                </div>
+                <div class="order-line total">
+                    <span data-i18n="checkout_total">Total</span>
+                    <span id="checkout-total">0 TND</span>
+                </div>
+            </div>
+
+            <!-- Customer Info -->
+            <form id="paymentForm" onsubmit="handlePayment(event)">
+                <div class="form-group">
+                    <label data-i18n="form_name">Full Name</label>
+                    <input type="text" id="cust-name" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label data-i18n="form_email">Email</label>
+                        <input type="email" id="cust-email" required>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="form_phone">Phone</label>
+                        <input type="tel" id="cust-phone" required>
+                    </div>
+                </div>
+                <div class="form-group" id="sourcing-details-group" style="display:none;">
+                    <label data-i18n="form_product_desc">What product are you looking for?</label>
+                    <textarea id="cust-product" placeholder=""></textarea>
+                </div>
+
+                <!-- Stripe Card Element -->
+                <div class="form-group">
+                    <label data-i18n="form_card">Card Details</label>
+                    <div id="card-element"></div>
+                    <div class="card-errors" id="card-errors"></div>
+                </div>
+
+                <button type="submit" class="btn btn-primary" id="pay-button">
+                    <span id="pay-text" data-i18n="btn_pay">Pay Now</span>
+                </button>
+
+                <div class="secure-badge">
+                    <i data-lucide="lock" style="width:14px;height:14px;"></i>
+                    <span data-i18n="secure_text">Secured by Stripe. Your card info is encrypted.</span>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<footer>
+    <p>© 2026 Rayen Derbel · <a href="index.html" data-i18n="footer_home">Back to Home</a></p>
+</footer>
+
+<script>
+// =============================================
+// STRIPE CONFIGURATION
+// Replace with your real Stripe publishable key
+// =============================================
+const STRIPE_PUBLISHABLE_KEY = 'pk_test_YOUR_STRIPE_KEY_HERE';
+
+let stripe, elements, cardElement;
+let currentProduct = null;
+
+// Initialize Stripe (only if key is set)
+function initStripe() {
+    if (STRIPE_PUBLISHABLE_KEY.includes('YOUR_STRIPE_KEY')) {
+        console.warn('Stripe key not configured — running in demo mode');
+        return;
+    }
+    stripe = Stripe(STRIPE_PUBLISHABLE_KEY);
+    elements = stripe.elements();
+    cardElement = elements.create('card', {
+        style: {
+            base: {
+                fontSize: '15px',
+                color: '#2d3436',
+                fontFamily: 'Inter, sans-serif',
+                '::placeholder': { color: '#aab7c4' }
+            },
+            invalid: { color: '#e74c3c' }
+        }
+    });
+}
+
+function openCheckout(type, price, name) {
+    currentProduct = { type, price, name };
+    document.getElementById('checkout-product').textContent = name;
+    document.getElementById('checkout-price').textContent = price + ' TND';
+    document.getElementById('checkout-total').textContent = price + ' TND';
+
+    // Show/hide sourcing description field
+    document.getElementById('sourcing-details-group').style.display =
+        type === 'sourcing' ? 'block' : 'none';
+
+    document.getElementById('checkoutModal').classList.add('active');
+
+    // Mount card element
+    if (cardElement) {
+        cardElement.mount('#card-element');
+        cardElement.on('change', (e) => {
+            document.getElementById('card-errors').textContent = e.error ? e.error.message : '';
+        });
+    }
+}
+
+function closeCheckout() {
+    document.getElementById('checkoutModal').classList.remove('active');
+    if (cardElement) cardElement.unmount();
+    document.getElementById('paymentForm').reset();
+    document.getElementById('card-errors').textContent = '';
+}
+
+// Close modal on overlay click
+document.getElementById('checkoutModal').addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) closeCheckout();
+});
+
+async function handlePayment(e) {
+    e.preventDefault();
+    const btn = document.getElementById('pay-button');
+    const text = document.getElementById('pay-text');
+    btn.disabled = true;
+    text.innerHTML = '<span class="spinner"></span>';
+
+    const customer = {
+        name: document.getElementById('cust-name').value,
+        email: document.getElementById('cust-email').value,
+        phone: document.getElementById('cust-phone').value,
+        product: document.getElementById('cust-product')?.value || ''
+    };
+
+    if (!stripe || STRIPE_PUBLISHABLE_KEY.includes('YOUR_STRIPE_KEY')) {
+        // Demo mode — simulate payment
+        setTimeout(() => {
+            btn.disabled = false;
+            text.textContent = translations[currentLang]?.btn_pay || 'Pay Now';
+            closeCheckout();
+            showSuccess(customer);
+        }, 2000);
+        return;
+    }
+
+    // =============================================
+    // REAL STRIPE PAYMENT FLOW
+    // You need a backend endpoint to create a PaymentIntent
+    // Example: POST /api/create-payment-intent
+    // =============================================
+    try {
+        // 1. Create PaymentIntent on your server
+        const res = await fetch('/api/create-payment-intent', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                amount: currentProduct.price * 1000, // Convert TND to millimes
+                currency: 'tnd',
+                product: currentProduct.type,
+                customer
+            })
+        });
+        const { clientSecret } = await res.json();
+
+        // 2. Confirm payment with Stripe
+        const { error, paymentIntent } = await stripe.confirmCardPayment(clientSecret, {
+            payment_method: {
+                card: cardElement,
+                billing_details: { name: customer.name, email: customer.email }
+            }
+        });
+
+        if (error) {
+            document.getElementById('card-errors').textContent = error.message;
+            btn.disabled = false;
+            text.textContent = translations[currentLang]?.btn_pay || 'Pay Now';
+        } else if (paymentIntent.status === 'succeeded') {
+            closeCheckout();
+            showSuccess(customer);
+        }
+    } catch (err) {
+        document.getElementById('card-errors').textContent = 'Payment failed. Please try again.';
+        btn.disabled = false;
+        text.textContent = translations[currentLang]?.btn_pay || 'Pay Now';
+    }
+}
+
+function showSuccess(customer) {
+    const msgs = {
+        en: `Payment successful! Thank you ${customer.name}. We'll contact you at ${customer.email} shortly.`,
+        fr: `Paiement réussi ! Merci ${customer.name}. Nous vous contacterons à ${customer.email} sous peu.`,
+        ar: `تم الدفع بنجاح! شكراً ${customer.name}. سنتواصل معك على ${customer.email} قريباً.`
+    };
+    alert(msgs[currentLang] || msgs.en);
+}
+
+function copyText(text) {
+    navigator.clipboard.writeText(text.trim());
+    const msgs = { en: 'Copied!', fr: 'Copié !', ar: 'تم النسخ!' };
+    const el = document.createElement('div');
+    el.style.cssText = 'position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:var(--primary);color:white;padding:10px 20px;border-radius:8px;font-size:14px;z-index:9999;';
+    el.textContent = msgs[currentLang] || msgs.en;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 1500);
+}
+
+// =============================================
+// TRANSLATIONS
+// =============================================
+const translations = {
+    en: {
+        nav_home: "Home", nav_services: "Services", nav_pricing: "Pricing", nav_contact: "Contact",
+        page_title: "Choose Your Plan",
+        page_desc: "Select a service and pay securely online. We'll get started on your order right away.",
+        plan1_title: "Clothing Catalog", plan1_sub: "Full wholesale clothing collection",
+        plan2_title: "Product Sourcing", plan2_sub: "We find any product from China for you",
+        plan2_note: "/ per search",
+        plan3_title: "Full Import Service", plan3_sub: "End-to-end sourcing, QC & shipping",
+        plan3_price: "Custom", plan3_note: "based on order",
+        p1_f1: "Hundreds of clothing styles", p1_f2: "Wholesale prices included",
+        p1_f3: "MOQ & supplier details", p1_f4: "Digital delivery (PDF)",
+        p2_f1: "Find any product from China", p2_f2: "Supplier comparison & quotes",
+        p2_f3: "Price negotiation included", p2_f4: "Quality & sample verification",
+        p2_f5: "Shipping cost estimate",
+        p3_f1: "Everything in Sourcing", p3_f2: "Factory quality inspection",
+        p3_f3: "Full shipping & logistics", p3_f4: "Customs clearance support",
+        p3_f5: "Dedicated account manager",
+        badge_popular: "Most Popular",
+        btn_buy: "Buy Now", btn_contact: "Contact Us", btn_pay: "Pay Now",
+        custom_title: "Need something specific?",
+        custom_desc: "Send us a photo, a link, or a description of any product and we'll find it for you in China with the best price.",
+        custom_cta: "Get a Custom Quote",
+        bank_title: "Pay by Bank Transfer",
+        bank_desc: "Prefer bank transfer? Send payment to the details below and email your receipt.",
+        bank_name_label: "Account Holder", bank_bank_label: "Bank", bank_bank_value: "Your Bank Name",
+        checkout_title: "Checkout", checkout_total: "Total",
+        form_name: "Full Name", form_email: "Email", form_phone: "Phone",
+        form_product_desc: "What product are you looking for?", form_card: "Card Details",
+        secure_text: "Secured by Stripe. Your card info is encrypted.",
+        footer_home: "Back to Home"
+    },
+    fr: {
+        nav_home: "Accueil", nav_services: "Services", nav_pricing: "Tarifs", nav_contact: "Contact",
+        page_title: "Choisissez votre formule",
+        page_desc: "Sélectionnez un service et payez en ligne en toute sécurité. Nous commençons immédiatement.",
+        plan1_title: "Catalogue Vêtements", plan1_sub: "Collection complète de vêtements en gros",
+        plan2_title: "Recherche de Produit", plan2_sub: "On trouve n'importe quel produit de Chine pour vous",
+        plan2_note: "/ par recherche",
+        plan3_title: "Service Import Complet", plan3_sub: "Sourcing, contrôle qualité et livraison",
+        plan3_price: "Sur devis", plan3_note: "selon la commande",
+        p1_f1: "Des centaines de styles", p1_f2: "Prix de gros inclus",
+        p1_f3: "MOQ et détails fournisseurs", p1_f4: "Livraison digitale (PDF)",
+        p2_f1: "Trouvez n'importe quel produit", p2_f2: "Comparaison de fournisseurs",
+        p2_f3: "Négociation de prix incluse", p2_f4: "Vérification qualité et échantillons",
+        p2_f5: "Estimation des frais de port",
+        p3_f1: "Tout le service Sourcing", p3_f2: "Inspection usine",
+        p3_f3: "Logistique complète", p3_f4: "Support dédouanement",
+        p3_f5: "Gestionnaire de compte dédié",
+        badge_popular: "Le plus populaire",
+        btn_buy: "Acheter", btn_contact: "Nous contacter", btn_pay: "Payer",
+        custom_title: "Besoin de quelque chose de spécifique ?",
+        custom_desc: "Envoyez-nous une photo, un lien ou une description et on trouvera le meilleur prix en Chine.",
+        custom_cta: "Demander un devis",
+        bank_title: "Payer par virement bancaire",
+        bank_desc: "Vous préférez le virement ? Envoyez le paiement aux coordonnées ci-dessous.",
+        bank_name_label: "Titulaire du compte", bank_bank_label: "Banque", bank_bank_value: "Nom de votre banque",
+        checkout_title: "Paiement", checkout_total: "Total",
+        form_name: "Nom complet", form_email: "Email", form_phone: "Téléphone",
+        form_product_desc: "Quel produit cherchez-vous ?", form_card: "Détails de la carte",
+        secure_text: "Sécurisé par Stripe. Vos données bancaires sont chiffrées.",
+        footer_home: "Retour à l'accueil"
+    },
+    ar: {
+        nav_home: "الرئيسية", nav_services: "الخدمات", nav_pricing: "الأسعار", nav_contact: "اتصل بنا",
+        page_title: "اختر خطتك",
+        page_desc: "اختر خدمة وادفع بأمان عبر الإنترنت. سنبدأ العمل على طلبك فوراً.",
+        plan1_title: "كتالوج الملابس", plan1_sub: "مجموعة كاملة من ملابس الجملة",
+        plan2_title: "البحث عن منتج", plan2_sub: "نجد لك أي منتج من الصين",
+        plan2_note: "/ لكل بحث",
+        plan3_title: "خدمة استيراد كاملة", plan3_sub: "توريد وفحص جودة وشحن شامل",
+        plan3_price: "حسب الطلب", plan3_note: "بناءً على الطلب",
+        p1_f1: "مئات أنماط الملابس", p1_f2: "أسعار الجملة مشمولة",
+        p1_f3: "تفاصيل الموردين والكميات", p1_f4: "تسليم رقمي (PDF)",
+        p2_f1: "ابحث عن أي منتج من الصين", p2_f2: "مقارنة موردين وعروض أسعار",
+        p2_f3: "تفاوض على السعر مشمول", p2_f4: "فحص الجودة والعينات",
+        p2_f5: "تقدير تكاليف الشحن",
+        p3_f1: "كل خدمات التوريد", p3_f2: "فحص جودة المصنع",
+        p3_f3: "شحن ولوجستيات كاملة", p3_f4: "دعم التخليص الجمركي",
+        p3_f5: "مدير حساب مخصص",
+        badge_popular: "الأكثر طلباً",
+        btn_buy: "اشترِ الآن", btn_contact: "تواصل معنا", btn_pay: "ادفع الآن",
+        custom_title: "تحتاج شيء محدد؟",
+        custom_desc: "أرسل لنا صورة أو رابط أو وصف لأي منتج وسنجد لك أفضل سعر من الصين.",
+        custom_cta: "اطلب عرض سعر مخصص",
+        bank_title: "الدفع عبر تحويل بنكي",
+        bank_desc: "تفضل التحويل البنكي؟ أرسل المبلغ للحساب أدناه وأرسل لنا إيصال الدفع.",
+        bank_name_label: "صاحب الحساب", bank_bank_label: "البنك", bank_bank_value: "اسم البنك",
+        checkout_title: "الدفع", checkout_total: "المجموع",
+        form_name: "الاسم الكامل", form_email: "البريد الإلكتروني", form_phone: "الهاتف",
+        form_product_desc: "ما المنتج الذي تبحث عنه؟", form_card: "بيانات البطاقة",
+        secure_text: "مؤمن بواسطة Stripe. بيانات بطاقتك مشفرة.",
+        footer_home: "العودة للرئيسية"
+    }
+};
+
+let currentLang = 'en';
+
+function setLang(lang) {
+    currentLang = lang;
+    const t = translations[lang];
+    if (lang === 'ar') {
+        document.body.setAttribute('dir', 'rtl');
+        document.documentElement.setAttribute('lang', 'ar');
+    } else {
+        document.body.setAttribute('dir', 'ltr');
+        document.documentElement.setAttribute('lang', lang);
+    }
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (t[key]) el.innerHTML = t[key];
+    });
+    document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+    event.target.classList.add('active');
+    localStorage.setItem('lang', lang);
+    lucide.createIcons();
+}
+
+// Init
+lucide.createIcons();
+initStripe();
+
+const savedLang = localStorage.getItem('lang');
+if (savedLang && translations[savedLang]) {
+    document.querySelector(`.lang-btn[onclick="setLang('${savedLang}')"]`).click();
+}
+</script>
+
+</body>
+</html>
